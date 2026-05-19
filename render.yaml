@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: real-estate-backend
+    env: node
+    plan: free
+    branch: main
+    buildCommand: cd server && npm install
+    startCommand: cd server && npm run start
+    healthCheckPath: /health
+
+  - type: static
+    name: real-estate-frontend
+    env: node
+    plan: free
+    branch: main
+    buildCommand: cd client && npm install && npm run build
+    staticPublishPath: client/dist
