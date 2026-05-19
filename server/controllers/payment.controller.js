@@ -12,7 +12,14 @@ exports.initiatePayment = async (req, res) => {
   try {
     const { plan } = req.body;
     const planConfig = getPlanConfig(plan);
-    if (!planConfig) return res.status(400).json({ message: 'Invalid plan' });
+    if (!planConfig) return res.status(400).json({ message: 'Invalid plan. Choose basic, professional, or enterprise.' });
+
+    // Check Chapa is configured
+    if (!process.env.CHAPA_SECRET_KEY || process.env.CHAPA_SECRET_KEY === 'your_chapa_secret_key') {
+      return res.status(503).json({
+        message: 'Payment gateway not configured. Please add your Chapa secret key to the server .env file.',
+      });
+    }
 
     const txRef = `RE-${req.user._id}-${Date.now()}`;
     const callbackUrl = `${process.env.CLIENT_URL}/payment/callback`;
@@ -30,19 +37,25 @@ exports.initiatePayment = async (req, res) => {
       plan: planConfig.label,
     });
 
+    if (!chapaRes.data?.checkout_url) {
+      return res.status(502).json({ message: 'Chapa did not return a checkout URL. Check your Chapa secret key.' });
+    }
+
     const payment = new Payment({
       agentId: req.user._id,
       plan,
       amount: planConfig.price,
       chapaRef: txRef,
-      chapaCheckoutUrl: chapaRes.data?.checkout_url,
+      chapaCheckoutUrl: chapaRes.data.checkout_url,
       status: 'pending',
     });
     await payment.save();
 
-    res.json({ checkoutUrl: chapaRes.data?.checkout_url, txRef });
+    res.json({ checkoutUrl: chapaRes.data.checkout_url, txRef });
   } catch (err) {
-    res.status(500).json({ message: err.message });
+    console.error('Payment initiate error:', err.response?.data || err.message);
+    const msg = err.response?.data?.message || err.message || 'Payment initiation failed';
+    res.status(500).json({ message: msg });
   }
 };
 
