@@ -29,7 +29,7 @@ export default function FilterPanel({ filters, onChange, onReset }) {
 
       <div>
         <label className="label">Search</label>
-        <input type="text" className="input" placeholder="Title, description, location..."
+        <input type="text" className="input" placeholder="City, region, title, description..."
           value={filters.keyword || ''} onChange={e => set('keyword', e.target.value)} />
       </div>
 

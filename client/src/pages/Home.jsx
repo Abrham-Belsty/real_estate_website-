@@ -92,7 +92,7 @@ export default function Home() {
               <div className="flex flex-col sm:flex-row gap-2 bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl p-2 shadow-2xl">
                 <div className="flex-1 flex items-center gap-2 bg-white/10 rounded-xl px-4 py-3">
                   <MagnifyingGlassIcon className="h-5 w-5 text-gray-400 flex-shrink-0" />
-                  <input type="text" placeholder="Search by location, type, keyword..."
+                  <input type="text" placeholder="Search by city, region, neighborhood or title..."
                     className="flex-1 bg-transparent outline-none text-white placeholder-gray-400 text-sm"
                     value={keyword} onChange={e => setKeyword(e.target.value)} />
                 </div>

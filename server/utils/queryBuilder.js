@@ -9,26 +9,54 @@ const buildPropertyQuery = (filters = {}) => {
     verificationStatus: 'verified',
   };
 
-  if (keyword) query.$text = { $search: keyword };
-  if (priceMin !== undefined || priceMax !== undefined) {
-    query.price = {};
-    if (priceMin !== undefined) query.price.$gte = Number(priceMin);
-    if (priceMax !== undefined) query.price.$lte = Number(priceMax);
+  // Keyword searches: title, description, address, city, subCity, region
+  if (keyword && keyword.trim()) {
+    const regex = new RegExp(keyword.trim(), 'i'); // case-insensitive
+    query.$or = [
+      { title: regex },
+      { description: regex },
+      { 'location.address': regex },
+      { 'location.city': regex },
+      { 'location.subCity': regex },
+      { 'location.region': regex },
+    ];
   }
+
+  if (priceMin !== undefined && priceMin !== '') {
+    query.price = query.price || {};
+    query.price.$gte = Number(priceMin);
+  }
+  if (priceMax !== undefined && priceMax !== '') {
+    query.price = query.price || {};
+    query.price.$lte = Number(priceMax);
+  }
+
   if (propertyType) {
     const types = Array.isArray(propertyType) ? propertyType : [propertyType];
     if (types.length > 0) query.propertyType = { $in: types };
   }
+
   if (status) query.status = status;
-  if (region) query['location.region'] = region;
-  if (city) query['location.city'] = city;
-  if (subCity) query['location.subCity'] = subCity;
-  if (bedroomsMin !== undefined) query.bedrooms = { $gte: Number(bedroomsMin) };
-  if (bathroomsMin !== undefined) query.bathrooms = { $gte: Number(bathroomsMin) };
-  if (areaMin !== undefined || areaMax !== undefined) {
-    query.area = {};
-    if (areaMin !== undefined) query.area.$gte = Number(areaMin);
-    if (areaMax !== undefined) query.area.$lte = Number(areaMax);
+
+  // Explicit location filters (from dropdowns) — override keyword if both set
+  if (region) query['location.region'] = new RegExp(region, 'i');
+  if (city) query['location.city'] = new RegExp(city, 'i');
+  if (subCity) query['location.subCity'] = new RegExp(subCity, 'i');
+
+  if (bedroomsMin !== undefined && bedroomsMin !== '') {
+    query.bedrooms = { $gte: Number(bedroomsMin) };
+  }
+  if (bathroomsMin !== undefined && bathroomsMin !== '') {
+    query.bathrooms = { $gte: Number(bathroomsMin) };
+  }
+
+  if (areaMin !== undefined && areaMin !== '') {
+    query.area = query.area || {};
+    query.area.$gte = Number(areaMin);
+  }
+  if (areaMax !== undefined && areaMax !== '') {
+    query.area = query.area || {};
+    query.area.$lte = Number(areaMax);
   }
 
   return query;

@@ -149,7 +149,11 @@ exports.login = async (req, res) => {
 
 // POST /auth/logout
 exports.logout = (req, res) => {
-  res.clearCookie('refreshToken');
+  res.clearCookie('refreshToken', {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: process.env.NODE_ENV === 'production' ? 'strict' : 'lax',
+  });
   res.json({ message: 'Logged out successfully' });
 };
 
